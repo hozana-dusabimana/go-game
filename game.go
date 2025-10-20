@@ -13,11 +13,14 @@ const page = `<!doctype html>
   <meta charset="utf-8" />
   <title>Pong (served by Go)</title>
   <style>
-    html,body { height:100%; margin:0; background:#111; color:#ddd; font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial;}
+    html,body { height:100%; margin:0; background:linear-gradient(135deg,#0f172a,#020617); color:#e2e8f0; font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial;}
     .wrap { display:flex; flex-direction:column; height:100vh; align-items:center; justify-content:center; }
-    canvas { background:#000; box-shadow:0 6px 20px rgba(0,0,0,0.6); border-radius:8px; }
-    .info { margin-top:12px; opacity:.85; font-size:14px; }
-    button { margin-left:8px; padding:6px 10px; border-radius:6px; border:none; cursor:pointer; background:#1e90ff; color:white; }
+    canvas { background:transparent; box-shadow:0 10px 30px rgba(2,6,23,0.9); border-radius:12px; }
+    .info { margin-top:12px; opacity:.9; font-size:14px; }
+    .info a { color:#38bdf8; text-decoration:none; }
+    .info a:hover { text-decoration:underline; }
+    button { margin-left:8px; padding:6px 10px; border-radius:8px; border:1px solid #000; cursor:pointer; background:#000; color:#e2e8f0; }
+    button:hover { background:#111; }
   </style>
 </head>
 <body>
@@ -27,6 +30,11 @@ const page = `<!doctype html>
       Use W/S or Up/Down to move your paddle. First to 7 wins.
       <button id="restart">Restart</button>
     </div>
+    <div class="info">
+      Developed by dusabimana hozana (
+      <a href="https://www.linkedin.com/in/hozana-dusabimana-3896aa2b8" target="_blank" rel="noopener noreferrer">@https://www.linkedin.com/in/hozana-dusabimana-3896aa2b8</a>
+      )
+    </div>
   </div>
 
 <script>
@@ -35,6 +43,16 @@ const page = `<!doctype html>
   const ctx = canvas.getContext('2d');
 
   const W = canvas.width, H = canvas.height;
+
+  // Colors
+  const colors = {
+    bgStart: '#0b1220',
+    bgEnd: '#020617',
+    center: 'rgba(56,189,248,0.25)', // cyan-400 with alpha
+    paddle: '#22d3ee', // cyan-300
+    ball: '#e2e8f0',   // slate-100
+    text: '#e2e8f0'
+  };
 
   // Game state
   let left = { x: 30, y: H/2 - 50, w: 12, h: 100, score: 0 };
@@ -62,26 +80,30 @@ const page = `<!doctype html>
   }
 
   function draw(){
-    // background
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0,0,W,H);
+    // background gradient
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, colors.bgStart);
+    g.addColorStop(1, colors.bgEnd);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
 
     // center line
-    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillStyle = colors.center;
     for(let i=10;i<H;i+=30) ctx.fillRect(W/2 - 2, i, 4, 20);
 
     // paddles
-    ctx.fillStyle = '#f5f5f5';
+    ctx.fillStyle = colors.paddle;
     ctx.fillRect(left.x, left.y, left.w, left.h);
     ctx.fillRect(right.x, right.y, right.w, right.h);
 
     // ball
     ctx.beginPath();
+    ctx.fillStyle = colors.ball;
     ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2);
     ctx.fill();
 
     // scores
-    ctx.fillStyle = '#ddd';
+    ctx.fillStyle = colors.text;
     ctx.font = '48px system-ui, Arial';
     ctx.textAlign = 'center';
     ctx.fillText(left.score, W*0.25, 70);
